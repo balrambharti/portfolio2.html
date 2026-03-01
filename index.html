@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Balram Bharti - Web Developer & Digital Marketing Learner"/>
+<title>Balram Bharti | Modern Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0f0f0f; --surface: #1a1a1a; --primary: #c8893a;
+    --primary-glow: rgba(200, 137, 58, 0.4); --text: #ffffff;
+    --text-dim: #a0a0a0; --card-bg: #1e1e1e;
+    --gradient-1: linear-gradient(135deg, #c8893a, #e5a55c);
+    --gradient-2: linear-gradient(135deg, #3a3a3a, #1a1a1a);
+  }
+  body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  .cursor { width: 10px; height: 10px; background: var(--primary); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: transform 0.2s; }
+  .cursor-follower { width: 30px; height: 30px; border: 2px solid var(--primary); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transition: 0.1s; }
+  #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.6; }
+  nav { position: fixed; width: 100%; padding: 1.5rem 5%; display: flex; justify-content: space-between; align-items: center; z-index: 100; backdrop-filter: blur(10px); background: rgba(15, 15, 15, 0.8); border-bottom: 1px solid rgba(200, 137, 58, 0.2); }
+  .logo { font-size: 1.8rem; font-weight: 700; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 3rem; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; position: relative; transition: 0.3s; }
+  .nav-links a::before { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--gradient-1); transition: 0.3s; }
+  .nav-links a:hover::before { width: 100%; }
+  .nav-right { display: flex; gap: 1.5rem; align-items: center; }
+  .theme-toggle { background: none; border: 1px solid var(--primary); color: var(--primary); padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+  .theme-toggle:hover { background: var(--primary); color: var(--bg); }
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+  .hero-content { z-index: 2; }
+  .hero h1 { font-size: clamp(3rem, 8vw, 7rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem; }
+  .glitch-text { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; position: relative; animation: glitch 3s infinite; }
+  @keyframes glitch { 0%, 100% { transform: skew(0deg); } 95% { transform: skew(0deg); } 96% { transform: skew(5deg); } 97% { transform: skew(-5deg); } 98% { transform: skew(3deg); } }
+  .hero p { font-size: 1.3rem; color: var(--text-dim); margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .btn-group { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; letter-spacing: 0.5px; transition: 0.3s; position: relative; overflow: hidden; border: none; cursor: pointer; display: inline-block; }
+  .btn-primary { background: var(--gradient-1); color: var(--bg); box-shadow: 0 0 20px var(--primary-glow); }
+  .btn-outline { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px var(--primary-glow); }
+  section { padding: 8rem 5%; position: relative; }
+  .section-title { font-size: 3rem; margin-bottom: 4rem; text-align: center; position: relative; display: inline-block; width: 100%; }
+  .section-title span { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+  .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem; max-width: 1200px; margin: 0 auto; }
+  .project-card { background: var(--card-bg); border-radius: 20px; padding: 2rem; transition: 0.5s; position: relative; border: 1px solid rgba(200, 137, 58, 0.1); }
+  .project-card:hover { transform: translateY(-10px); box-shadow: 20px 20px 40px rgba(0,0,0,0.3); border-color: var(--primary); }
+  .project-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--primary); }
+  .project-tag { display: inline-block; background: rgba(200,137,58,0.15); color: var(--primary); padding: .2rem .7rem; border-radius: 50px; font-size: .75rem; margin-bottom: 1rem; font-weight: 600; }
+  .project-links { margin-top: 1.5rem; display: flex; gap: 1.5rem; }
+  .project-links a { color: var(--text); text-decoration: none; font-size: 1rem; transition: 0.3s; display: flex; align-items: center; gap: .4rem; }
+  .project-links a:hover { color: var(--primary); }
+  .skills-container { max-width: 800px; margin: 0 auto; }
+  .skill-item { margin-bottom: 2rem; }
+  .skill-info { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+  .skill-bar { height: 10px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+  .skill-progress { height: 100%; background: var(--gradient-1); border-radius: 10px; width: 0; transition: width 1.5s ease; box-shadow: 0 0 10px var(--primary-glow); }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .contact-box { background: var(--card-bg); padding: 3rem 4rem; border-radius: 30px; display: inline-block; border: 1px solid rgba(200, 137, 58, 0.2); }
+  .contact-item { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; font-size: 1.2rem; }
+  .contact-item i { color: var(--primary); font-size: 1.5rem; width: 40px; }
+  .social-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 3rem; }
+  .social-links a { color: var(--text); font-size: 1.8rem; transition: 0.3s; }
+  .social-links a:hover { color: var(--primary); transform: translateY(-5px) scale(1.1); }
+  footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(200, 137, 58, 0.1); color: var(--text-dim); }
+  .menu-toggle { display: none; font-size: 1.8rem; cursor: pointer; color: var(--primary); }
+  @media (max-width: 768px) {
+    .nav-links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: var(--bg); padding: 2rem; flex-direction: column; align-items: center; backdrop-filter: blur(10px); border-bottom: 1px solid var(--primary); }
+    .nav-links.active { display: flex; }
+    .menu-toggle { display: block; }
+    .cursor, .cursor-follower { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <nav>
+    <div class="logo">BALRAM</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle">🌙</button>
+      <div class="menu-toggle" id="menuToggle">☰</div>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1 data-aos="fade-up"><span class="glitch-text">Balram Bharti</span></h1>
+      <p data-aos="fade-up" data-aos-delay="200">Frontend Developer & Digital Marketing Enthusiast</p>
+      <div class="btn-group" data-aos="fade-up" data-aos-delay="400">
+        <a href="#projects" class="btn btn-primary">View Work</a>
+        <a href="#contact" class="btn btn-outline">Let's Talk</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="section-title" data-aos="fade-up"><span>Featured Projects</span></h2>
+    <div class="project-grid">
+
+      <div class="project-card" data-aos="flip-left">
+        <span class="project-tag">Web App</span>
+        <h3>E-Commerce Platform</h3>
+        <p>Full-featured shopping experience with cart and checkout.</p>
+        <div class="project-links">
+          <a href="#"><i class="fab fa-github"></i> Code</a>
+          <a href="#"><i class="fas fa-external-link-alt"></i> Live</a>
+        </div>
+      </div>
+
+      <div class="project-card" data-aos="flip-left" data-aos-delay="150">
+        <span class="project-tag">API Integration</span>
+        <h3>Weather Forecast</h3>
+        <p>Real-time weather data with beautiful animations.</p>
+        <div class="project-links">
+          <a href="#"><i class="fab fa-github"></i> Code</a>
+          <a href="#"><i class="fas fa-external-link-alt"></i> Live</a>
+        </div>
+      </div>
+
+      <div class="project-card" data-aos="flip-left" data-aos-delay="300">
+        <span class="project-tag">Portfolio</span>
+        <h3>Portfolio Website</h3>
+        <p>Modern, interactive portfolio with cutting-edge design.</p>
+        <div class="project-links">
+          <a href="https://github.com/balrambharti/balrambharti.github.io" target="_blank"><i class="fab fa-github"></i> Code</a>
+          <a href="https://balrambharti.github.io" target="_blank"><i class="fas fa-external-link-alt"></i> Live</a>
+        </div>
+      </div>
+
+      <div class="project-card" data-aos="flip-left" data-aos-delay="450">
+        <span class="project-tag">Digital Marketing</span>
+        <h3>SEO & Ads Campaign</h3>
+        <p>Google Ads & Meta Ads campaign with high ROI and organic growth.</p>
+        <div class="project-links">
+          <a href="#contact"><i class="fas fa-envelope"></i> Contact</a>
+          <a href="#"><i class="fas fa-external-link-alt"></i> Details</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="section-title" data-aos="fade-up"><span>Skills & Expertise</span></h2>
+    <div class="skills-container">
+      <div class="skill-item" data-aos="fade-right">
+        <div class="skill-info"><span>Frontend Development</span><span>85%</span></div>
+        <div class="skill-bar"><div class="skill-progress" data-width="85"></div></div>
+      </div>
+      <div class="skill-item" data-aos="fade-right" data-aos-delay="100">
+        <div class="skill-info"><span>Digital Marketing & SEO</span><span>75%</span></div>
+        <div class="skill-bar"><div class="skill-progress" data-width="75"></div></div>
+      </div>
+      <div class="skill-item" data-aos="fade-right" data-aos-delay="200">
+        <div class="skill-info"><span>Google Ads & Meta Ads</span><span>70%</span></div>
+        <div class="skill-bar"><div class="skill-progress" data-width="70"></div></div>
+      </div>
+      <div class="skill-item" data-aos="fade-right" data-aos-delay="300">
+        <div class="skill-info"><span>E-Commerce</span><span>72%</span></div>
+        <div class="skill-bar"><div class="skill-progress" data-width="72"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 class="section-title" data-aos="fade-up"><span>Get In Touch</span></h2>
+    <div class="contact-box" data-aos="zoom-in">
+      <div class="contact-item"><i class="fas fa-envelope"></i><span>balrambharti64@gmail.com</span></div>
+      <div class="contact-item"><i class="fas fa-phone"></i><span>+91 8521360142</span></div>
+      <div class="contact-item"><i class="fas fa-map-marker-alt"></i><span>Bihar Supaul, India</span></div>
+    </div>
+    <div class="social-links" data-aos="fade-up">
+      <a href="https://github.com/balrambharti" target="_blank"><i class="fab fa-github"></i></a>
+      <a href="#"><i class="fab fa-linkedin"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Balram Bharti | Designed with <i class="fas fa-heart" style="color: var(--primary);"></i></p>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 1000, once: true });
+
+    // Custom Cursor
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      follower.style.transform = `translate(${e.clientX - 10}px, ${e.clientY - 10}px)`;
+    });
+
+    // Dark/Light Mode
+    const themeToggle = document.getElementById('themeToggle');
+    let isDark = true;
+    themeToggle.addEventListener('click', () => {
+      isDark = !isDark;
+      themeToggle.textContent = isDark ? '🌙' : '☀️';
+      document.documentElement.style.setProperty('--bg', isDark ? '#0f0f0f' : '#ffffff');
+      document.documentElement.style.setProperty('--text', isDark ? '#ffffff' : '#0f0f0f');
+      document.documentElement.style.setProperty('--card-bg', isDark ? '#1e1e1e' : '#f5f5f5');
+      document.documentElement.style.setProperty('--surface', isDark ? '#1a1a1a' : '#e0e0e0');
+    });
+
+    // Mobile Menu
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('active');
+    });
+
+    // Smooth Scroll
+    document.querySelectorAll('nav a').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('navLinks').classList.remove('active');
+        document.querySelector(anchor.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Skill Progress Bars
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.skill-progress').forEach(bar => {
+            bar.style.width = bar.getAttribute('data-width') + '%';
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelector('#skills') && observer.observe(document.querySelector('#skills'));
+
+    // Particles
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = Array.from({length: 50}, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      radius: Math.random() * 2 + 1,
+      speedX: (Math.random() - 0.5) * 0.5, speedY: (Math.random() - 0.5) * 0.5,
+      color: `rgba(200, 137, 58, ${Math.random() * 0.3})`
+    }));
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.speedX; p.y += p.speedY;
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        particles.forEach(op => {
+          const d = Math.sqrt((p.x-op.x)**2 + (p.y-op.y)**2);
+          if (d < 100) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(200, 137, 58, ${0.1*(1-d/100)})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(p.x, p.y); ctx.lineTo(op.x, op.y); ctx.stroke();
+          }
+        });
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+  </script>
+</body>
+</html>
